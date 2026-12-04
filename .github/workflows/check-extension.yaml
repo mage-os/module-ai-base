@@ -137,7 +137,9 @@ jobs:
 
   check-extension:
     needs: compute-matrix
-    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@a65d0e50647829a9f6f972d72d87054a9c848fe0 # v8.9.0
+    # Trial branch of graycoreio/github-actions-magento2, which installs the checkout as
+    # the AI Base version Mage-OS locks. Pin back to a release once it ships.
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@feat/require-extension
     with:
       matrix: ${{ needs.compute-matrix.outputs.matrix }}
       # The default mirror (https://mirror.mage-os.org/) only proxies magento/*
