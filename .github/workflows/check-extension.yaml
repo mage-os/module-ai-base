@@ -39,8 +39,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      # Trial branch of graycoreio/github-actions-magento2. Pin back to a release once it ships.
-      - uses: graycoreio/github-actions-magento2/supported-version@trial/ai-base
+      - uses: graycoreio/github-actions-magento2/supported-version@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
         id: supported
         with:
           # The newest Mage-OS, Mage-OS minimal and Magento Open Source releases. Each entry carries
@@ -63,7 +62,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: graycoreio/github-actions-magento2/supported-version@trial/ai-base
+      - uses: graycoreio/github-actions-magento2/supported-version@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
         id: supported
         with:
           project: magento-open-source
@@ -139,16 +138,12 @@ jobs:
 
   check-extension:
     needs: compute-matrix
-    # Trial branch of graycoreio/github-actions-magento2, which installs the checkout as
-    # the AI Base version Mage-OS locks. Pin back to a release once it ships.
-    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@trial/ai-base
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
     with:
       matrix: ${{ needs.compute-matrix.outputs.matrix }}
 
   check-extension-lowest:
     needs: compute-lowest-matrix
-    # Trial branch too: v8.9.0 cannot resolve Magento 2.4.8 since Composer blocks every
-    # web-token/jwt-framework 3.x release. Pin back to a release once it ships.
-    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@trial/ai-base
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
     with:
       matrix: ${{ needs.compute-lowest-matrix.outputs.matrix }}
