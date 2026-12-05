@@ -40,7 +40,7 @@ jobs:
         with:
           persist-credentials: false
       # Trial branch of graycoreio/github-actions-magento2. Pin back to a release once it ships.
-      - uses: graycoreio/github-actions-magento2/supported-version@feat/ecosystem-require-extension
+      - uses: graycoreio/github-actions-magento2/supported-version@trial/ai-base
         id: supported
         with:
           # The newest Mage-OS, Mage-OS minimal and Magento Open Source releases. Each entry carries
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: graycoreio/github-actions-magento2/supported-version@a65d0e50647829a9f6f972d72d87054a9c848fe0 # v8.9.0
+      - uses: graycoreio/github-actions-magento2/supported-version@trial/ai-base
         id: supported
         with:
           project: magento-open-source
@@ -141,12 +141,14 @@ jobs:
     needs: compute-matrix
     # Trial branch of graycoreio/github-actions-magento2, which installs the checkout as
     # the AI Base version Mage-OS locks. Pin back to a release once it ships.
-    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@feat/ecosystem-require-extension
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@trial/ai-base
     with:
       matrix: ${{ needs.compute-matrix.outputs.matrix }}
 
   check-extension-lowest:
     needs: compute-lowest-matrix
-    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@a65d0e50647829a9f6f972d72d87054a9c848fe0 # v8.9.0
+    # Trial branch too: v8.9.0 cannot resolve Magento 2.4.8 since Composer blocks every
+    # web-token/jwt-framework 3.x release. Pin back to a release once it ships.
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@trial/ai-base
     with:
       matrix: ${{ needs.compute-lowest-matrix.outputs.matrix }}
