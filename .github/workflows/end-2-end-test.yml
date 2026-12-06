@@ -155,6 +155,10 @@ jobs:
             --admin-firstname=E2E \
             --admin-lastname=Admin"
           docker exec store ./retry "php bin/magento setup:di:compile"
+          # An image that ships a released copy of this module (Mage-OS 4.0.0 and up) already holds
+          # its preprocessed LESS and deployed CSS, and static deploy reuses those over the uploaded
+          # source. The admin would then style this branch's markup with the released stylesheet.
+          docker exec store /bin/bash -c "rm -rf var/view_preprocessed pub/static/adminhtml pub/static/frontend pub/static/deployed_version.txt"
           docker exec store ./retry "php bin/magento setup:static-content:deploy -f"
           docker exec store ./retry "php bin/magento deploy:mode:set ${{ matrix.MAGENTO_MODE }} --skip-compilation"
           docker exec store ./retry "bin/magento cache:flush"
