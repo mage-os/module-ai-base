@@ -39,12 +39,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: graycoreio/github-actions-magento2/supported-version@a65d0e50647829a9f6f972d72d87054a9c848fe0 # v8.9.0
+      - uses: graycoreio/github-actions-magento2/supported-version@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
         id: supported
         with:
-          project: mage-os
-          # The newest Mage-OS release. "currently-supported" resolved to an older 3.x release,
-          # while the E2E workflow already runs the newest one.
+          # The newest Mage-OS, Mage-OS minimal and Magento Open Source releases. Each entry carries
+          # the Composer repository that serves it. "currently-supported" resolved to an older 3.x
+          # Mage-OS release, while the E2E workflow already runs the newest one.
+          project: ecosystem
           kind: latest
 
   # The oldest combination composer.json allows: Magento Open Source 2.4.8 (magento/framework
@@ -61,7 +62,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: graycoreio/github-actions-magento2/supported-version@a65d0e50647829a9f6f972d72d87054a9c848fe0 # v8.9.0
+      - uses: graycoreio/github-actions-magento2/supported-version@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
         id: supported
         with:
           project: magento-open-source
@@ -137,17 +138,12 @@ jobs:
 
   check-extension:
     needs: compute-matrix
-    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@a65d0e50647829a9f6f972d72d87054a9c848fe0 # v8.9.0
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
     with:
       matrix: ${{ needs.compute-matrix.outputs.matrix }}
-      # The default mirror (https://mirror.mage-os.org/) only proxies magento/*
-      # packages; the mage-os/project-community-edition metapackage is published
-      # to https://repo.mage-os.org/. Without this override, composer fails with
-      # "Could not find package mage-os/project-community-edition".
-      magento_repository: https://repo.mage-os.org/
 
   check-extension-lowest:
     needs: compute-lowest-matrix
-    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@a65d0e50647829a9f6f972d72d87054a9c848fe0 # v8.9.0
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
     with:
       matrix: ${{ needs.compute-lowest-matrix.outputs.matrix }}
