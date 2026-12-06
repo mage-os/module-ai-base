@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MageOS\AiBase\Test\Unit\AiServices;
 
 require_once __DIR__ . '/../Stubs/FieldDescriptorInterfaceFactoryStub.php';
+require_once __DIR__ . '/../Stubs/RecordingJsonFetcher.php';
 
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AiBase\AiServices\OpenAiCompatible;
