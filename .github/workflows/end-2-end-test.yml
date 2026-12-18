@@ -129,7 +129,7 @@ jobs:
           docker exec store /bin/bash -c '
             modules=$(bin/magento module:status --enabled | grep -E "^PayPal_Braintree" || true)
             if [ -n "$modules" ]; then
-              bin/magento module:disable $modules
+              ./retry "bin/magento module:disable $(echo $modules)"
             else
               echo "No Braintree modules enabled; nothing to disable."
             fi
