@@ -899,9 +899,11 @@ require(['prototype'], function () {
      * Picking a card applies its model, also when that card is already lit.
      *
      * A card lights for any model of its tier, so a row on Fable 5.1 or Opus 5 shows Most capable
-     * checked while that card stands for Opus 5.5. Clicking a checked radio, or pressing Space on
-     * it, fires `click` but no `change`, so listening to `change` alone left the old model in
-     * place. Page load only sets `checked`, which fires neither, so a stored model stays as it is.
+     * checked while that card stands for Opus 5.5. Clicking a checked radio fires `click` but no
+     * `change`, and pressing Space on it fires neither, so `change` alone left the old model in
+     * place. Space is handled on `keydown`; the arrow keys keep their native behaviour, which moves
+     * the check and fires `change`. Page load only sets `checked`, which fires none of these, so a
+     * stored model stays as it is.
      */
     function bindModelPicker(field) {
         const picker = findModelPicker(field);
@@ -913,6 +915,9 @@ require(['prototype'], function () {
             };
             radio.addEventListener('change', applyCard);
             radio.addEventListener('click', applyCard);
+            radio.addEventListener('keydown', function (event) {
+                if (event.key === ' ') applyCard();
+            });
         });
         const toggle = picker.querySelector('[data-model-advanced-toggle]');
         toggle.addEventListener('click', function () {
