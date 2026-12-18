@@ -304,6 +304,24 @@ require(['prototype'], function () {
     }
 
     /**
+     * The option for a stored value the select's list does not contain.
+     *
+     * Usually a model the provider dropped, shown as "(legacy)". A tier card's own model is not
+     * legacy, though: a list refreshed before that model existed lacks it, and a row saved on it
+     * would otherwise read as outdated and leave its card dark. That one gets the card's label and
+     * tier, as picking the card gives it.
+     */
+    function buildMissingOption(serviceCode, fieldName, value) {
+        const cards = (fieldName === 'model' && schema[serviceCode]) ? (schema[serviceCode].tierCards || []) : [];
+        const card = cards.find(function (candidate) { return candidate.model === value; });
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.text = card ? card.modelLabel : value + ' (legacy)';
+        if (card) opt.dataset.tier = card.tier;
+        return opt;
+    }
+
+    /**
      * Find a row's input by its exact name attribute.
      *
      * Row IDs, service codes and field names all originate as POST array keys and reach
@@ -536,10 +554,7 @@ require(['prototype'], function () {
                         return opt.value === values[key];
                     });
                     if (!hasOption && values[key] !== undefined && values[key] !== null && values[key] !== '') {
-                        const legacyOpt = document.createElement('option');
-                        legacyOpt.value = values[key];
-                        legacyOpt.text = values[key] + ' (legacy)';
-                        el.insertBefore(legacyOpt, el.firstChild);
+                        el.insertBefore(buildMissingOption(serviceCode, key, values[key]), el.firstChild);
                     }
                 }
                 el.value = values[key];
@@ -965,10 +980,7 @@ require(['prototype'], function () {
                 return opt.value === current;
             });
             if (!hasOption) {
-                const legacyOpt = document.createElement('option');
-                legacyOpt.value = current;
-                legacyOpt.text = current + ' (legacy)';
-                el.insertBefore(legacyOpt, el.firstChild);
+                el.insertBefore(buildMissingOption(serviceCode, 'model', current), el.firstChild);
             }
             el.value = current;
         }

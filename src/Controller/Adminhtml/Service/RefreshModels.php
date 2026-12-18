@@ -10,7 +10,9 @@ use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use MageOS\AiBase\Api\AiServiceSelectorInterface;
+use MageOS\AiBase\Api\Data\AiServiceConfigurationInterface;
 use MageOS\AiBase\Api\Data\AiServiceInterface;
+use MageOS\AiBase\Api\ModelGuideProviderInterface;
 use MageOS\AiBase\Api\ModelListProviderInterface;
 use MageOS\AiBase\Model\Config\ConfigScope;
 use MageOS\AiBase\Model\Config\ConfigScopeResolver;
@@ -125,8 +127,7 @@ class RefreshModels extends Action implements HttpPostActionInterface
                 'success' => true,
                 'count' => count($models),
                 'models' => $models,
-                'options' => $this->modelOptions->build($definition, $models),
-            ]);
+            ] + $this->getGuidedOptions($definition, $models));
         } catch (\Throwable $e) {
             return $result->setData([
                 'success' => false,
@@ -191,5 +192,25 @@ class RefreshModels extends Action implements HttpPostActionInterface
         $value = $this->getRequest()->getParam($name);
 
         return is_string($value) ? $value : '';
+    }
+
+    /**
+     * The refreshed options with each model's tier, for a provider that gives guidance.
+     *
+     * Nothing for any other provider: its options would only repeat `models` in a longer shape,
+     * which for a catalogue as large as OpenRouter's more than doubles the response, and the
+     * script builds the same options from `models` when `options` is absent.
+     *
+     * @param AiServiceConfigurationInterface $definition
+     * @param array<string,string> $models
+     * @return array{options?: list<array{value:string,label:string,tier?:string}>}
+     */
+    private function getGuidedOptions(AiServiceConfigurationInterface $definition, array $models): array
+    {
+        if (!$definition instanceof ModelGuideProviderInterface) {
+            return [];
+        }
+
+        return ['options' => $this->modelOptions->build($definition, $models)];
     }
 }

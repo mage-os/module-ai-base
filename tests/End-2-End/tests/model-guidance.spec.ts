@@ -119,6 +119,8 @@ test.describe('Model tier cards', () => {
             await section.save();
 
             await expect(section.fieldByLabel(0, 'Model')).toHaveValue('claude-sonnet-5-5');
+            await expect(section.row(0).locator('.ai-tier-card.is-selected')).toContainText('Balanced');
+            await expect(section.row(0).locator('[data-model-summary]')).toHaveText('Uses Claude Sonnet 5.5');
         } finally {
             legacyList.remove();
         }

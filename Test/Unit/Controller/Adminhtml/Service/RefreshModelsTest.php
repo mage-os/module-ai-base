@@ -179,6 +179,22 @@ final class RefreshModelsTest extends TestCase
         self::assertSame($models, $this->resultData['models']);
     }
 
+    public function test_execute_sends_no_options_for_a_provider_without_guidance(): void
+    {
+        $this->stubParams(['service_code' => 'openai']);
+        $configured = $this->createMock(AiServiceInterface::class);
+        $configured->method('getCode')->willReturn('openai');
+        $configured->method('getId')->willReturn('_first_openai_row');
+        $configured->method('getConfiguration')->willReturn(['api_key' => 'sk-test']);
+        $this->serviceSelector->method('getByCode')->with('openai')->willReturn([$configured]);
+        $this->openAi->method('fetchModels')->willReturn(['gpt-4o' => 'gpt-4o']);
+
+        $this->createSubject([$this->openAi])->execute();
+
+        self::assertTrue($this->resultData['success']);
+        self::assertArrayNotHasKey('options', $this->resultData);
+    }
+
     public function test_execute_returns_the_refreshed_options_with_the_providers_guidance(): void
     {
         $this->stubParams(['service_code' => 'anthropic']);
