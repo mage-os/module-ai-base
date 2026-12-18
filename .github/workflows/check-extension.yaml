@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: graycoreio/github-actions-magento2/supported-version@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
+      - uses: graycoreio/github-actions-magento2/supported-version@1be69caf86f87951729cca1975e13151267eeb3e # v9.5.0
         id: supported
         with:
           # The newest Mage-OS, Mage-OS minimal and Magento Open Source releases. Each entry carries
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: graycoreio/github-actions-magento2/supported-version@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
+      - uses: graycoreio/github-actions-magento2/supported-version@1be69caf86f87951729cca1975e13151267eeb3e # v9.5.0
         id: supported
         with:
           project: magento-open-source
@@ -138,12 +138,12 @@ jobs:
 
   check-extension:
     needs: compute-matrix
-    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@1be69caf86f87951729cca1975e13151267eeb3e # v9.5.0
     with:
       matrix: ${{ needs.compute-matrix.outputs.matrix }}
 
   check-extension-lowest:
     needs: compute-lowest-matrix
-    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@25def119d7a0f0aa5164e4780a604fb42b259d04 # v9.3.0
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@1be69caf86f87951729cca1975e13151267eeb3e # v9.5.0
     with:
       matrix: ${{ needs.compute-lowest-matrix.outputs.matrix }}
