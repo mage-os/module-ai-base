@@ -39,9 +39,14 @@ interface ModelGuideProviderInterface
      *
      * The recommended one among these is what a new row starts on.
      *
+     * {@see ModelTier} may gain cases in a minor release, and this is called for every case. Return
+     * null for a tier you don't know: look the model up by `$tier->value` with `?? null`, or give a
+     * `match` a `default => null` arm. A `match` without one throws an `UnhandledMatchError` on the
+     * configuration page as soon as a tier is added.
+     *
      * @param ModelTier $tier
-     * @return string|null Model id, or null when this provider offers nothing for the tier; the form
-     *         then shows no card for it
+     * @return string|null Model id, or null when this provider offers nothing for the tier, or does
+     *         not know it; the form then shows no card for it
      */
     public function getTierModel(ModelTier $tier): ?string;
 }

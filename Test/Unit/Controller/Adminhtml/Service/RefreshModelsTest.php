@@ -28,6 +28,7 @@ use MageOS\AiBase\Model\ModelList\Storage;
 use MageOS\AiBase\Model\ServiceRegistry;
 use MageOS\AiBase\Model\ServiceScope;
 use MageOS\AiBase\Test\Unit\Stubs\FakeFieldDescriptorFactory;
+use MageOS\AiBase\Test\Unit\Stubs\FakeModelGuidanceFactory;
 use MageOS\AiBase\Test\Unit\Stubs\FixedConfigScopeResolver;
 use MageOS\AiBase\Test\Unit\Stubs\RecordingLogger;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -190,7 +191,7 @@ final class RefreshModelsTest extends TestCase
             {
                 return ['data' => [['id' => 'claude-sonnet-5-5', 'display_name' => 'Claude Sonnet 5.5']]];
             }
-        });
+        }, new FakeModelGuidanceFactory());
 
         $this->createSubject([$anthropic])->execute();
 

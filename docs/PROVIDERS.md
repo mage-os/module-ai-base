@@ -360,7 +360,9 @@ The admin form then shows one card per tier (`Fast`, `Balanced`, `Most capable`)
 same one-line description for every provider, and the full model list folded away behind "Choose
 a specific model". Picking a card sets the row's model to `getTierModel()` for that tier; the
 row still posts a single `model` value, so nothing downstream changes. A tier you return `null`
-for gets no card.
+for gets no card. `ModelTier` can gain cases in a minor release, so return `null` for a tier you
+don't know: the bundled `Anthropic` provider looks its model up by `$tier->value` with `?? null`. A
+`match` without a `default => null` arm throws an `UnhandledMatchError` as soon as a tier is added.
 
 `getModelGuidance()` says which tier a model belongs to and whether it is the recommended one,
 or `null` for a model you don't know. It lights up the matching card when a specific model is
@@ -368,9 +370,11 @@ picked from the list, adds "(recommended)" to that model's label, and the recomm
 is what a new row starts on. A model you return `null` for lights no card, and the list opens to
 show it: an unlabelled model beats a wrongly labelled one.
 
-It takes one model id at a time, so classify by family rather than by a fixed list: a model that
-only arrives through Refresh Models then lights the right card too. The bundled `Anthropic`
-provider maps `haiku`, `sonnet`, `opus` and `fable` to their tiers. Create the guidance through the
+It takes one model id at a time, so classify by family and generation rather than by a fixed list:
+a model that only arrives through Refresh Models then lights the right card too. Leave older
+generations unlabelled, since a family name does not keep its place in the line-up: the bundled
+`Anthropic` provider maps `haiku`, `sonnet`, `opus` and `fable` to their tiers from Claude 5 on,
+and gives Opus 4.7 or Claude 3 Opus no tier at all. Create the guidance through the
 generated `Api\Data\ModelGuidanceInterfaceFactory`; don't implement `ModelGuidanceInterface`
 yourself, so it can gain methods in a minor release.
 

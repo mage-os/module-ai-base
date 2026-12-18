@@ -1,5 +1,4 @@
-import { execFileSync } from 'child_process';
-import path from 'path';
+import { runMagentoPhp } from './runMagentoPhp';
 
 /**
  * One row {@see UsageLogFixture.readDetailedCalls} reads back: the columns the grid, dashboard and
@@ -30,8 +29,6 @@ export interface SeededDetailedCallRow {
  * assertion still leaves the table exactly as this fixture found it.
  */
 export class UsageLogFixture {
-    private static readonly MAGENTO_ROOT = path.resolve(__dirname, '../../../../../..');
-
     private insertedId: number | null = null;
 
     /**
@@ -43,7 +40,7 @@ export class UsageLogFixture {
     private seededSeries = false;
 
     async seedOneCall(): Promise<void> {
-        const output = this.runPhp(`
+        const output = runMagentoPhp(`
             $connection = $om->get(\\Magento\\Framework\\App\\ResourceConnection::class)->getConnection();
             $table = $connection->getTableName('mageos_ai_usage_log');
             $connection->insert($table, [
@@ -74,7 +71,7 @@ export class UsageLogFixture {
      * scoped page can tell apart; the defaults are what every other caller wants.
      */
     async seedSeries(storeId = 0, label = ''): Promise<void> {
-        this.runPhp(`
+        runMagentoPhp(`
             $connection = $om->get(\\Magento\\Framework\\App\\ResourceConnection::class)->getConnection();
             $table = $connection->getTableName('mageos_ai_usage_log');
             $rows = [];
@@ -119,7 +116,7 @@ export class UsageLogFixture {
      * actually used the assistant this month is not a failure of the empty state.
      */
     async hasUsageInDefaultPeriod(): Promise<boolean> {
-        const output = this.runPhp(`
+        const output = runMagentoPhp(`
             $connection = $om->get(\\Magento\\Framework\\App\\ResourceConnection::class)->getConnection();
             $table = $connection->getTableName('mageos_ai_usage_log');
             $monthStart = (new \\DateTimeImmutable('now'))->modify('first day of this month')->setTime(0, 0);
@@ -143,7 +140,7 @@ export class UsageLogFixture {
      * other row seeded during the same run, so a spec can find exactly its own rows by text.
      */
     async seedDetailedCalls(storeId = 0, label = ''): Promise<void> {
-        this.runPhp(`
+        runMagentoPhp(`
             $connection = $om->get(\\Magento\\Framework\\App\\ResourceConnection::class)->getConnection();
             $table = $connection->getTableName('mageos_ai_usage_log');
             $connection->insertMultiple($table, [
@@ -187,7 +184,7 @@ export class UsageLogFixture {
      * same object-manager path every other method here uses.
      */
     async readDetailedCalls(label = ''): Promise<SeededDetailedCallRow[]> {
-        const output = this.runPhp(`
+        const output = runMagentoPhp(`
             $connection = $om->get(\\Magento\\Framework\\App\\ResourceConnection::class)->getConnection();
             $table = $connection->getTableName('mageos_ai_usage_log');
             $select = $connection->select()
@@ -211,7 +208,7 @@ export class UsageLogFixture {
 
     async remove(): Promise<void> {
         if (this.seededSeries) {
-            this.runPhp(`
+            runMagentoPhp(`
                 $connection = $om->get(\\Magento\\Framework\\App\\ResourceConnection::class)->getConnection();
                 $table = $connection->getTableName('mageos_ai_usage_log');
                 $connection->delete($table, ["model LIKE '${UsageLogFixture.SEEDED_MODEL_PREFIX}%'"]);
@@ -222,44 +219,11 @@ export class UsageLogFixture {
         if (this.insertedId === null) {
             return;
         }
-        this.runPhp(`
+        runMagentoPhp(`
             $connection = $om->get(\\Magento\\Framework\\App\\ResourceConnection::class)->getConnection();
             $table = $connection->getTableName('mageos_ai_usage_log');
             $connection->delete($table, ['entity_id = ?' => ${this.insertedId}]);
         `);
         this.insertedId = null;
-    }
-
-    /**
-     * Runs a PHP snippet inside a bootstrapped Magento object manager, with `$om` already
-     * available to it.
-     *
-     * Where that PHP runs is configurable, because the two places this suite runs reach Magento
-     * differently. Locally the install is on the same filesystem, so `php` is enough. In CI the
-     * store is a container the runner drives from outside, so the snippet has to be handed to it:
-     * set `E2E_MAGENTO_EXEC` to the command that gets inside (`docker exec store`) and
-     * `E2E_MAGENTO_ROOT` to the install's path in there. With neither set the behaviour is exactly
-     * as before.
-     *
-     * The command is assembled as an argument list rather than a string, so nothing in the snippet
-     * is ever interpreted by a shell on the way in.
-     */
-    private runPhp(body: string): string {
-        const magentoRoot = process.env.E2E_MAGENTO_ROOT || UsageLogFixture.MAGENTO_ROOT;
-        const script = `
-            require '${magentoRoot}/app/bootstrap.php';
-            $bootstrap = \\Magento\\Framework\\App\\Bootstrap::create('${magentoRoot}', $_SERVER);
-            $om = $bootstrap->getObjectManager();
-            ${body}
-        `;
-
-        const exec = (process.env.E2E_MAGENTO_EXEC || '').trim();
-        if (exec === '') {
-            return execFileSync('php', ['-r', script], { encoding: 'utf8' });
-        }
-
-        const [command, ...args] = exec.split(/\s+/);
-
-        return execFileSync(command, [...args, 'php', '-r', script], { encoding: 'utf8' });
     }
 }

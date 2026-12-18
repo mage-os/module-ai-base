@@ -17,6 +17,7 @@ use MageOS\AiBase\Model\FieldDescriptor;
 use MageOS\AiBase\Model\ModelList\Resolver;
 use MageOS\AiBase\Model\ServiceRegistry;
 use MageOS\AiBase\Test\Unit\Stubs\FakeFieldDescriptorFactory;
+use MageOS\AiBase\Test\Unit\Stubs\FakeModelGuidanceFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -121,6 +122,23 @@ final class ServicesSchemaTest extends TestCase
         self::assertSame('claude-sonnet-5-5', $modelField['default']);
     }
 
+    public function test_a_new_row_can_select_the_recommended_model_when_the_stored_list_lacks_it(): void
+    {
+        $anthropic = $this->anthropic();
+
+        $schema = $this->schemaFor($anthropic, ['claude-opus-5' => 'Claude Opus 5', 'claude-sonnet-5' => 'Claude Sonnet 5']);
+
+        $modelField = array_values(array_filter(
+            $schema['anthropic']['fields'],
+            static fn (array $field): bool => $field['name'] === 'model'
+        ))[0];
+        self::assertSame(
+            ['claude-opus-5', 'claude-sonnet-5', 'claude-sonnet-5-5'],
+            array_column($modelField['options'], 'value')
+        );
+        self::assertSame('Claude Sonnet 5.5 (recommended)', $modelField['options'][2]['label']);
+    }
+
     public function test_a_provider_without_guidance_keeps_the_plain_model_field(): void
     {
         $schema = $this->schemaFor(
@@ -139,7 +157,7 @@ final class ServicesSchemaTest extends TestCase
             {
                 return [];
             }
-        });
+        }, new FakeModelGuidanceFactory());
     }
 
     /**

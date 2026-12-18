@@ -15,11 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the list. Providers opt in through the new `Api\ModelGuideProviderInterface` capability, which
   names a model per tier and classifies one model id at a time, so models added through **Refresh
   Models** light the right card too. Anthropic is the first provider to implement it: Claude Haiku
-  5.5, Sonnet 5.5 (recommended) and Opus 5.5. Providers without guidance keep the plain model
+  5.5, Sonnet 5.5 (recommended) and Opus 5.5, with tiers for Claude 5 models and later only, so
+  Opus 4.7 or Claude 3 Opus shows unlabelled rather than as "Most capable". Clicking a card that is
+  already lit switches the row to that card's model. Providers without guidance keep the plain model
   field. No prices or cost hints, in line with the "No cost estimation" decision.
 - **Current Claude models in the Anthropic defaults**: Claude Fable 5.1, Opus 5.5, Sonnet 5.5 and
   Haiku 5.5 are now in the curated model list, so they can be picked without a **Refresh Models**
   first.
+
+### Changed
+- `AiServices\Anthropic` takes a `ModelGuidanceInterfaceFactory` as a third constructor argument.
+  DI supplies it; only code that constructs the class with `new` needs to pass one.
 
 ## [1.1.0] - 2026-10-27
 

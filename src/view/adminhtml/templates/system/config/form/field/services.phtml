@@ -859,14 +859,24 @@ require(['prototype'], function () {
         field.dispatchEvent(new Event('change'));
     }
 
+    /**
+     * Picking a card applies its model, also when that card is already lit.
+     *
+     * A card lights for any model of its tier, so a row on Fable 5.1 or Opus 5 shows Most capable
+     * checked while that card stands for Opus 5.5. Clicking a checked radio, or pressing Space on
+     * it, fires `click` but no `change`, so listening to `change` alone left the old model in
+     * place. Page load only sets `checked`, which fires neither, so a stored model stays as it is.
+     */
     function bindModelPicker(field) {
         const picker = findModelPicker(field);
         if (!picker) return;
 
         picker.querySelectorAll('.ai-tier-card-input').forEach(function (radio) {
-            radio.addEventListener('change', function () {
-                if (radio.checked) applyTierCard(field, radio);
-            });
+            const applyCard = function () {
+                if (radio.checked && field.value !== radio.dataset.model) applyTierCard(field, radio);
+            };
+            radio.addEventListener('change', applyCard);
+            radio.addEventListener('click', applyCard);
         });
         const toggle = picker.querySelector('[data-model-advanced-toggle]');
         toggle.addEventListener('click', function () {

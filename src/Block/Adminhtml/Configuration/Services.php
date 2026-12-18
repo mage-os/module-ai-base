@@ -387,9 +387,36 @@ class Services extends AbstractFieldArray
         FieldDescriptorInterface $field,
         array $models
     ): array {
-        return $field->getName() === self::FIELD_MODEL
-            ? $this->modelOptions->build($service, $models)
-            : $field->getOptions();
+        if ($field->getName() !== self::FIELD_MODEL) {
+            return $field->getOptions();
+        }
+
+        return $this->modelOptions->build(
+            $service,
+            $this->withModel($service, $models, $this->resolveFieldDefault($service, $field))
+        );
+    }
+
+    /**
+     * The model list with a new row's default model in it.
+     *
+     * A list refreshed before the default existed (the provider-wide list older versions stored)
+     * may lack it. A select then has no option to select, falls back to its first one, and saves a
+     * model the administrator never picked. Added at the end, as picking a tier card adds a model
+     * the list lacks.
+     *
+     * @param AiServiceConfigurationInterface $service
+     * @param array<string,string> $models Map of model value => label
+     * @param string|null $model
+     * @return array<string,string>
+     */
+    private function withModel(AiServiceConfigurationInterface $service, array $models, ?string $model): array
+    {
+        if ($model === null || $model === '' || array_key_exists($model, $models)) {
+            return $models;
+        }
+
+        return $models + [$model => $service->getSupportedModels()[$model] ?? $model];
     }
 
     /**

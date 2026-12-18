@@ -6,11 +6,11 @@ namespace MageOS\AiBase\AiServices;
 
 use MageOS\AiBase\Api\Data\FieldDescriptorInterfaceFactory;
 use MageOS\AiBase\Api\Data\ModelGuidanceInterface;
+use MageOS\AiBase\Api\Data\ModelGuidanceInterfaceFactory;
 use MageOS\AiBase\Api\Data\ModelTier;
 use MageOS\AiBase\Api\JsonFetcherInterface;
 use MageOS\AiBase\Api\ModelGuideProviderInterface;
 use MageOS\AiBase\Api\ModelListProviderInterface;
-use MageOS\AiBase\Model\ModelGuidance;
 
 class Anthropic extends AbstractAiService implements ModelListProviderInterface, ModelGuideProviderInterface
 {
@@ -27,7 +27,7 @@ class Anthropic extends AbstractAiService implements ModelListProviderInterface,
     private const API_VERSION = '2023-06-01';
 
     /**
-     * Tier per model family, matched against the model id.
+     * Tier per model family, for models of {@see GUIDED_GENERATION} or later.
      *
      * Keyed on the family rather than on full ids, so a model that only arrives through Refresh
      * Models (`claude-haiku-6`, a dated snapshot) gets the same label as the curated one.
@@ -38,6 +38,23 @@ class Anthropic extends AbstractAiService implements ModelListProviderInterface,
         'opus'   => ModelTier::MostCapable,
         'fable'  => ModelTier::MostCapable,
     ];
+
+    /**
+     * The first Claude generation the tiers describe.
+     *
+     * A family keeps its name across generations but not its place: Opus 4.7 or Claude 3 Opus is
+     * not what "Most capable" means today. Those get no tier, so the form shows them unlabelled
+     * instead of lighting a card that would point at a different model.
+     */
+    private const GUIDED_GENERATION = 5;
+
+    /**
+     * A current-style model id: `claude-<family>-<generation>`, then an optional minor version or
+     * snapshot date. Ids from before generation 4 put the generation first (`claude-3-opus-...`)
+     * and do not match. The generation is capped at two digits so a dated id without a version
+     * cannot pass its date off as one.
+     */
+    private const MODEL_ID_PATTERN = '/^claude-([a-z]+)-(\d{1,2})(?:-|$)/';
 
     /**
      * The model suggested to an administrator without a preference: the current Sonnet, which
@@ -58,12 +75,29 @@ class Anthropic extends AbstractAiService implements ModelListProviderInterface,
     private const MOST_CAPABLE_MODEL = 'claude-opus-5-5';
 
     /**
+     * The model behind each tier card, keyed on the tier's value.
+     *
+     * A lookup rather than a `match`, so a tier added to {@see ModelTier} in a minor release gets
+     * null (no card) instead of an `UnhandledMatchError`. Protected, so a subclass can put another
+     * model behind a card (Fable 5.1 behind Most capable, say) by overriding it.
+     *
+     * @var array<string, string>
+     */
+    protected const TIER_MODELS = [
+        ModelTier::Fast->value => self::FAST_MODEL,
+        ModelTier::Balanced->value => self::RECOMMENDED_MODEL,
+        ModelTier::MostCapable->value => self::MOST_CAPABLE_MODEL,
+    ];
+
+    /**
      * @param FieldDescriptorInterfaceFactory $fieldFactory
      * @param JsonFetcherInterface $modelListFetcher
+     * @param ModelGuidanceInterfaceFactory $modelGuidanceFactory
      */
     public function __construct(
         FieldDescriptorInterfaceFactory $fieldFactory,
         private readonly JsonFetcherInterface $modelListFetcher,
+        private readonly ModelGuidanceInterfaceFactory $modelGuidanceFactory,
     ) {
         parent::__construct($fieldFactory);
     }
@@ -131,9 +165,12 @@ class Anthropic extends AbstractAiService implements ModelListProviderInterface,
      */
     public function getModelGuidance(string $model): ?ModelGuidanceInterface
     {
-        $tier = $this->getFamilyTier($model);
+        $tier = $this->getModelTier($model);
 
-        return $tier === null ? null : new ModelGuidance($tier, $model === self::RECOMMENDED_MODEL);
+        return $tier === null ? null : $this->modelGuidanceFactory->create([
+            'tier' => $tier,
+            'isRecommended' => $model === self::RECOMMENDED_MODEL,
+        ]);
     }
 
     /**
@@ -141,27 +178,21 @@ class Anthropic extends AbstractAiService implements ModelListProviderInterface,
      */
     public function getTierModel(ModelTier $tier): ?string
     {
-        return match ($tier) {
-            ModelTier::Fast => self::FAST_MODEL,
-            ModelTier::Balanced => self::RECOMMENDED_MODEL,
-            ModelTier::MostCapable => self::MOST_CAPABLE_MODEL,
-        };
+        return static::TIER_MODELS[$tier->value] ?? null;
     }
 
     /**
-     * The tier of the first family whose name the model id contains, or null for an unknown family.
+     * The tier of a known family from the guided generation on, or null for anything else.
      *
      * @param string $model
      * @return ModelTier|null
      */
-    private function getFamilyTier(string $model): ?ModelTier
+    private function getModelTier(string $model): ?ModelTier
     {
-        $matches = array_filter(
-            self::FAMILY_TIERS,
-            static fn (string $family): bool => str_contains($model, $family),
-            ARRAY_FILTER_USE_KEY,
-        );
+        if (preg_match(self::MODEL_ID_PATTERN, $model, $parts) !== 1) {
+            return null;
+        }
 
-        return $matches === [] ? null : reset($matches);
+        return (int) $parts[2] >= self::GUIDED_GENERATION ? (self::FAMILY_TIERS[$parts[1]] ?? null) : null;
     }
 }
