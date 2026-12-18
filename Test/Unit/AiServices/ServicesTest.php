@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace MageOS\AiBase\Test\Unit\AiServices;
 
+require_once __DIR__ . '/../Stubs/FakeModelGuidanceFactory.php';
+
 use MageOS\AiBase\Api\Data\AiServiceConfigurationInterface;
 use MageOS\AiBase\Api\Data\FieldDescriptorInterface;
 use MageOS\AiBase\Api\Data\FieldDescriptorInterfaceFactory;
+use MageOS\AiBase\Api\ModelGuideProviderInterface;
 use MageOS\AiBase\Api\ModelListProviderInterface;
 use MageOS\AiBase\Model\FieldDescriptor;
 use MageOS\AiBase\Model\ModelList\HttpFetcher;
+use MageOS\AiBase\Test\Unit\Stubs\FakeModelGuidanceFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,6 +33,8 @@ final class ServicesTest extends TestCase
                 default: $data['default'] ?? null,
                 encrypted: $data['encrypted'] ?? false,
                 endpoint: $data['endpoint'] ?? false,
+                placeholder: $data['placeholder'] ?? null,
+                advanced: $data['advanced'] ?? false,
             )
         );
         $this->fieldFactory = $stub;
@@ -40,6 +46,9 @@ final class ServicesTest extends TestCase
         $args = [$this->fieldFactory];
         if (is_subclass_of($className, ModelListProviderInterface::class)) {
             $args[] = $this->createMock(HttpFetcher::class);
+        }
+        if (is_subclass_of($className, ModelGuideProviderInterface::class)) {
+            $args[] = new FakeModelGuidanceFactory();
         }
         /** @var AiServiceConfigurationInterface $service */
         $service = new $className(...$args);

@@ -10,11 +10,14 @@ use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use MageOS\AiBase\Api\AiServiceSelectorInterface;
+use MageOS\AiBase\Api\Data\AiServiceConfigurationInterface;
 use MageOS\AiBase\Api\Data\AiServiceInterface;
+use MageOS\AiBase\Api\ModelGuideProviderInterface;
 use MageOS\AiBase\Api\ModelListProviderInterface;
 use MageOS\AiBase\Model\Config\ConfigScope;
 use MageOS\AiBase\Model\Config\ConfigScopeResolver;
 use MageOS\AiBase\Model\FailureReporter;
+use MageOS\AiBase\Model\ModelList\ModelOptions;
 use MageOS\AiBase\Model\ModelList\Storage;
 use MageOS\AiBase\Model\ServiceRegistry;
 use MageOS\AiBase\Model\ServiceScope;
@@ -46,6 +49,8 @@ class RefreshModels extends Action implements HttpPostActionInterface
      * @param FailureReporter $failureReporter Logs a failure in full and decides what the page shows
      * @param ConfigScopeResolver $scopeResolver Reads the scope the config page sent along
      * @param ServiceScope $serviceScope Makes the selector read the rows of that scope
+     * @param ModelOptions $modelOptions Builds the refreshed options with the provider's guidance, so a
+     *        refresh keeps the labels the page rendered
      */
     public function __construct(
         Context $context,
@@ -56,6 +61,7 @@ class RefreshModels extends Action implements HttpPostActionInterface
         private readonly FailureReporter $failureReporter,
         private readonly ConfigScopeResolver $scopeResolver,
         private readonly ServiceScope $serviceScope,
+        private readonly ModelOptions $modelOptions,
     ) {
         parent::__construct($context);
     }
@@ -121,7 +127,7 @@ class RefreshModels extends Action implements HttpPostActionInterface
                 'success' => true,
                 'count' => count($models),
                 'models' => $models,
-            ]);
+            ] + $this->getGuidedOptions($definition, $models));
         } catch (\Throwable $e) {
             return $result->setData([
                 'success' => false,
@@ -186,5 +192,25 @@ class RefreshModels extends Action implements HttpPostActionInterface
         $value = $this->getRequest()->getParam($name);
 
         return is_string($value) ? $value : '';
+    }
+
+    /**
+     * The refreshed options with each model's tier, for a provider that gives guidance.
+     *
+     * Nothing for any other provider: its options would only repeat `models` in a longer shape,
+     * which for a catalogue as large as OpenRouter's more than doubles the response, and the
+     * script builds the same options from `models` when `options` is absent.
+     *
+     * @param AiServiceConfigurationInterface $definition
+     * @param array<string,string> $models
+     * @return array{options?: list<array{value:string,label:string,tier?:string}>}
+     */
+    private function getGuidedOptions(AiServiceConfigurationInterface $definition, array $models): array
+    {
+        if (!$definition instanceof ModelGuideProviderInterface) {
+            return [];
+        }
+
+        return ['options' => $this->modelOptions->build($definition, $models)];
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MageOS\AiBase\Test\Unit\AiServices;
 
 require_once __DIR__ . '/../Stubs/FieldDescriptorInterfaceFactoryStub.php';
+require_once __DIR__ . '/../Stubs/FakeModelGuidanceFactory.php';
 
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AiBase\AiServices\Anthropic;
@@ -16,6 +17,7 @@ use MageOS\AiBase\AiServices\OpenCode;
 use MageOS\AiBase\AiServices\OpenCodeCustom;
 use MageOS\AiBase\Api\Data\FieldDescriptorInterfaceFactory;
 use MageOS\AiBase\Model\ModelList\HttpFetcher;
+use MageOS\AiBase\Test\Unit\Stubs\FakeModelGuidanceFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -114,7 +116,7 @@ final class ModelListFetchTest extends TestCase
                 ['id' => 'claude-opus-4-7'],
             ]]);
 
-        $service = new Anthropic($this->fieldFactory, $this->fetcher);
+        $service = new Anthropic($this->fieldFactory, $this->fetcher, new FakeModelGuidanceFactory());
 
         self::assertSame(
             ['claude-sonnet-4-6' => 'Claude Sonnet 4.6', 'claude-opus-4-7' => 'claude-opus-4-7'],

@@ -8,9 +8,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Pick a model by tier**: for providers that give guidance, the model field leads with three
+  cards, Fast, Balanced and Most capable, each with a one-line description in the same words for
+  every provider, and the recommended one marked. The full model list stays available under
+  "Choose a specific model", and a new row starts on the recommended model instead of the first in
+  the list. Providers opt in through the new `Api\ModelGuideProviderInterface` capability, which
+  names a model per tier and classifies one model id at a time, so models added through **Refresh
+  Models** light the right card too. Anthropic is the first provider to implement it: Claude Haiku
+  5.5, Sonnet 5.5 (recommended) and Opus 5.5, with tiers for Claude 5 models and later only, so
+  Opus 4.7 or Claude 3 Opus shows unlabelled rather than as "Most capable". Clicking a card that is
+  already lit switches the row to that card's model. Providers without guidance keep the plain model
+  field. No prices or cost hints, in line with the "No cost estimation" decision.
+- **Refresh Models for OpenAI-Compatible** (`openai_compatible`): the row now reads the gateway's
+  live model list from `{base_url}/v1/models`, sending the API key as a Bearer token only when one
+  is stored. Any OpenAI-compatible gateway (LiteLLM, Cheaper Inference, Eden AI, ...) gets a model
+  list without a provider of its own. A gateway without that endpoint shows the fetch error and the
+  model field stays free text.
+- **Custom paths for OpenAI-Compatible**: a collapsed **Advanced** section on the row holds
+  **Completions Path** and **Embeddings Path**, for a gateway that does not serve its routes at
+  `/v1`. Empty fields keep the bridge defaults (`/v1/chat/completions`, `/v1/embeddings`), shown as
+  placeholders, so existing rows are unaffected. A path always gets a leading slash, so it cannot
+  point the request at another host.
+- `FieldDescriptorInterface::getPlaceholder()` and `isAdvanced()`: a provider can show a fallback
+  in an empty field without storing it, and collapse rarely needed fields under **Advanced**.
 - **Current Claude models in the Anthropic defaults**: Claude Fable 5.1, Opus 5.5, Sonnet 5.5 and
   Haiku 5.5 are now in the curated model list, so they can be picked without a **Refresh Models**
   first.
+
+### Changed
+- `AiServices\OpenAiCompatible` takes a `JsonFetcherInterface` as a second constructor argument,
+  and `AiServices\Anthropic` a `ModelGuidanceInterfaceFactory` as a third. DI supplies both; only
+  code that constructs these classes with `new` needs to pass one.
 
 ## [1.1.0] - 2026-10-27
 
