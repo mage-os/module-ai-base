@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   point the request at another host.
 - `FieldDescriptorInterface::getPlaceholder()` and `isAdvanced()`: a provider can show a fallback
   in an empty field without storing it, and collapse rarely needed fields under **Advanced**.
+- **Current Claude models in the Anthropic defaults**: Claude Fable 5.1, Opus 5.5, Sonnet 5.5 and
+  Haiku 5.5 are now in the curated model list, so they can be picked without a **Refresh Models**
+  first.
 
 ### Changed
 - `AiServices\OpenAiCompatible` takes a `JsonFetcherInterface` as a second constructor argument.
