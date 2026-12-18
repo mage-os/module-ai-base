@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MageOS\AiBase\Test\Unit\Block\Adminhtml\Configuration;
 
 require_once __DIR__ . '/../../../Stubs/FakeFieldDescriptorFactory.php';
+require_once __DIR__ . '/../../../Stubs/FakeModelGuidanceFactory.php';
 
 use Magento\Config\Block\System\Config\Form\Field\FieldArray\AbstractFieldArray;
 use Magento\Framework\Serialize\Serializer\Json;

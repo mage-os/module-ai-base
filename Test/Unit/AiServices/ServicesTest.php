@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MageOS\AiBase\Test\Unit\AiServices;
 
+require_once __DIR__ . '/../Stubs/FakeModelGuidanceFactory.php';
+
 use MageOS\AiBase\Api\Data\AiServiceConfigurationInterface;
 use MageOS\AiBase\Api\Data\FieldDescriptorInterface;
 use MageOS\AiBase\Api\Data\FieldDescriptorInterfaceFactory;

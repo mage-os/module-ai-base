@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace MageOS\AiBase\Test\Unit\AiServices;
 
+require_once __DIR__ . '/../Stubs/FakeFieldDescriptorFactory.php';
+require_once __DIR__ . '/../Stubs/FakeModelGuidanceFactory.php';
+
 use MageOS\AiBase\AiServices\Anthropic;
 use MageOS\AiBase\Api\Data\ModelTier;
 use MageOS\AiBase\Api\JsonFetcherInterface;
