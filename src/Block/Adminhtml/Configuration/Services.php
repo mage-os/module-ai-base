@@ -357,6 +357,8 @@ class Services extends AbstractFieldArray
                         'options'   => $this->resolveFieldOptions($service, $field, $models),
                         'default'   => $this->resolveFieldDefault($service, $field),
                         'encrypted' => $field->isEncrypted(),
+                        'placeholder' => $field->getPlaceholder(),
+                        'advanced'  => $field->isAdvanced(),
                     ],
                     $service->getConfigurationFields(),
                 ),

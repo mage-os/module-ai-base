@@ -43,6 +43,8 @@ final class ServicesTemplateEscapingTest extends TestCase
         'findByAttribute(' => 'compares the assembled value with getAttribute(), never parsing it',
         'const rowId = button.dataset.rowRename' => 'reads the value back out of the DOM',
         'syncRowEnabled(rowId)' => 'passes the value on to a function that compares it with getAttribute()',
+        'openAdvancedWhenSet(rowId,' => 'passes the value on to a function that compares it with getAttribute()',
+        "getAttribute('data-row-advanced') === rowId" => 'compares the value, never parses or renders it',
     ];
 
     /**
